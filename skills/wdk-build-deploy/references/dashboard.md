@@ -76,3 +76,15 @@
 3. Shipping label target、HWID/CHID、OS 和自动/optional/upgrade 策略准确。
 4. base/extension 的兼容性、ExtensionId 和发布顺序明确。
 5. pilot/gradual rollout、telemetry、pause/cancel 和回滚方案准备。
+
+## Partner Center API 与报告
+
+- API 使用 Entra application、Hardware Developer roles 和 client credentials 获取 60 分钟资源 token。提交前先确认账号、role、tenant 和资源 URI。
+- submission flow：create product → create submission → upload package to SAS URI → commit → poll status。commit 返回 202，不表示 signing 已完成。
+- API returns IDs 可能超过 JavaScript safe integer；保存为字符串或 64-bit 表示，不做浮点转换。
+- shipping label API 应基于实际 metadata/HWID/INF/OS/PNP combination 构建 target；CHID 关系、receiver PublisherId、audience 和 OS ceiling 应逐项验证。
+- shipping label targeting PATCH 需要明确 `add`/`remove`；修改 audience 可能替换原值。cancel 是 separate API and can take more than a day。
+- install/health summary 聚合 30 天内安装成功/失败、BSOD/live-kernel-dump；不能用“安装数除以崩溃数”直接推断因果。Cohort、PnP 和 reliability report 可按 HWID/CHID/OS 细分。
+- API response 的 `currentStep` 不保证可用于识别 gradual rollout；以 shipping label 及报告状态逐步核对。
+
+官方入口：[Dashboard API](https://learn.microsoft.com/en-us/windows-hardware/drivers/dashboard/dashboard-api)、[Product Submission](https://learn.microsoft.com/en-us/windows-hardware/drivers/dashboard/manage-product-submissions)、[Shipping Label APIs](https://learn.microsoft.com/en-us/windows-hardware/drivers/dashboard/create-a-new-shipping-label)、[Reports](https://learn.microsoft.com/en-us/windows-hardware/drivers/dashboard/driver-install-health-summary-report)

@@ -75,6 +75,44 @@
 
 官方入口：[CFU](https://learn.microsoft.com/en-us/windows-hardware/drivers/cfu/)、[SFU](https://learn.microsoft.com/en-us/windows-hardware/drivers/sfu/)、[Firmware updates](https://learn.microsoft.com/en-us/windows-hardware/drivers/bringup/firmware-update)、[Windows UEFI firmware update platform](https://learn.microsoft.com/en-us/windows-hardware/drivers/bringup/windows-uefi-firmware-update-platform)
 
+## 其他专项
+
+### 3D 打印、ACPI、蓝牙和电池
+
+- 3D print 上层为 slicer/render 过滤或应用，下层按 USB/设备协议；内置 MS3DPrint 用于标准 G-code 类设备，WSD 等旧样本不可直接替代现代驱动。
+- vendor ACPI function driver 可以扩展 Acpi.sys；operation-region handler 在 start 后注册，在 stop 前取消；control-method evaluation 包含同步和异步 IOCTL。
+- battery 使用 Microsoft battery class driver 与 vendor miniclass driver 配对，miniclass 注册 callback 并处理电池状态通知。
+- Bluetooth profile driver 通常是 WDM；通过 Bluetooth Request Block 构建请求，低功耗 GATT 有单独应用和 profile API。测试时使用 HLK/Bluetooth Test Platform。
+
+来源：[3D print](https://learn.microsoft.com/en-us/windows-hardware/drivers/3dprint/)、[ACPI](https://learn.microsoft.com/en-us/windows-hardware/drivers/acpi/)、[Battery](https://learn.microsoft.com/en-us/windows-hardware/drivers/battery/)、[Bluetooth](https://learn.microsoft.com/en-us/windows-hardware/drivers/bluetooth/)
+
+### 生物识别、GNSS、NFC 和 POS
+
+- biometric 推荐 UMDF WBDI；capture、initialization、cancel 和 IOCTL sequence 与 USB I/O target 一起设计，测试时考虑抗欺骗、数据保护和设备隔离。
+- GNSS 是 UMDF 2 function driver，通常禁止 IHV filter；驱动负责 start/get-fix/stop session、位置质量和数据回报。
+- NFC 使用 NFC class extension；client 负责 transport-specific I/O，class extension 负责固定协议；安全、tag 轮询和传输取消都必须覆盖。
+- POS barcode/Magnetic Stripe 等可使用 UMDF 2 universal sample；软件 scanner 可无硬件测试，但不能替代真实 POS/条码/支付设备验证。
+
+来源：[Biometric](https://learn.microsoft.com/en-us/windows-hardware/drivers/biometric/)、[GNSS](https://learn.microsoft.com/en-us/windows-hardware/drivers/gnss/)、[NFC](https://learn.microsoft.com/en-us/windows-hardware/drivers/nfc/)、[POS](https://learn.microsoft.com/en-us/windows-hardware/drivers/pos/)
+
+### SD、智能卡、串口、流媒体和便携设备
+
+- SD driver 要区分 inbox storage stack 和 vendor-only card function；通过 SD bus interface open/initialize/close，并在 remove 时 dereference interface。
+- smartcard reader 是 WDM reader/miniclass pair；reader 初始化 Smartcard、处理 Device Control；card-specific minidriver DLL 独立实现 card protocol。
+- SerCx2 是 modern serial controller framework，peripheral 可用 UMDF/KMDF，new controller 应优先 SerCx2。
+- streaming custom camera/avstream 需要 pin/media format、clock、DMA、capture和power；通用 UVC camera 尽量使用 inbox USB video class driver。
+- portable device/WPD 可使用 WPD class drivers；unique protocol 才考虑 UMDF。WpdInfo/WpdMon/WpdDeviceInspector 用于调试。
+
+来源：[SD](https://learn.microsoft.com/en-us/windows-hardware/drivers/sd/)、[Smartcard](https://learn.microsoft.com/en-us/windows-hardware/drivers/smartcard/)、[Serial](https://learn.microsoft.com/en-us/windows-hardware/drivers/serports/)、[Streaming](https://learn.microsoft.com/en-us/windows-hardware/drivers/stream/)、[Portable Devices](https://learn.microsoft.com/en-us/windows-hardware/drivers/portable/)
+
+### WHEA、热管理和传统 WDM
+
+- WHEA PSHED plug-in 是 WDM；registration uses `PshedRegisterPlugin`；V1 cannot deregister in the OS session, V2 can. `!whea`/`!errrec`用于分析 hardware error record。
+- thermal device 由 kernel thermal management interface 控制；查询 `GUID_THERMAL_COOLING_INTERFACE`，实现 active/passive cooling callback，注意 temperature hysteresis 和 device removal。
+- 传统 WDM 功能驱动、过滤驱动、总线驱动需要完整的 DriverEntry/AddDevice/dispatch/unload；新设备优先遵循 technology/UMDF/KMDF model，不把 WDM 当作默认起点。
+
+来源：[WHEA](https://learn.microsoft.com/en-us/windows-hardware/drivers/whea/)、[Thermal](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/thermal-management)、[WDM](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/types-of-wdm-drivers)
+
 ## PCI、传感器和 SPB
 
 ### PCI/PCIe

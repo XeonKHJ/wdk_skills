@@ -10,6 +10,14 @@
 4. 用 `!drvobj`、`!devstack`、`!devnode`、`!irp`定位设备栈和请求；用 `!analyze -v`分析当前 bugcheck/exception。
 5. 对 WDF 用 `!wdfkd.wdfdevice`、`wdfqueue`、`wdfrequest`、`wdfldr`、`wdflogdump`和`wdfpoolusage`；对 UMDF 使用对应 host process。
 
+## Context 与断点
+
+- `.process <EPROCESS>`改变进程页面表 context；live debugging 可用 `.process /p /r`加载并解析 user modules。`/r`需要`/p`；`/i`是 invasive，不能用于 dump/local kernel。
+- `.thread <ETHREAD>`改变 register context，不是“切换当前线程所有状态”；切换后用 k 查看该 context。
+- `.trap`和`.cxr`可把 register context 改成 trap frame 或 exception record；`.exr`显示 exception record。
+- `bp`地址/表达式断点；`bu`跟随 symbol reload；`bm`按 symbol pattern；解析失败时可能自动转成`bu`。kernel context `bp`的`/p /t`参数需要 EPROCESS/ETHREAD object address，不是 PID/TID。
+- `dt`读取 typed structure，`-r2`可递归字段；PDB absent 时结构解释可能不足。`lmv m <module>`显示 verbose module；`lm e`定位 symbol 问题。
+
 ## Stack 和 bugcheck
 
 - `k`只显示栈框架；`kb`显示前三参数；`kp/kP`显示完整参数；`kv`显示 FPO/calling convention。堆栈参数缺少 full PDB 时可能不完整。
@@ -39,6 +47,9 @@
 
 官方入口：[!drvobj](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-drvobj)、[!devstack](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-devstack)、[!irp](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-irp)、[Plug and Play Debugging](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/plug-and-play-debugging)
 
+- `!irpfind 0 0 device <DO>`可按设备 DO/ETHREAD 等准则搜索 pool 中 IRP；pool type 0/1/2/4 分别对应 nonpaged/paged/special/session pool。一次 pool 搜索不是其他 pool 的穷举。
+- `!devobj`可查看 DO、current/queued IRP 和 attachment；`!devstack`为 stack 显示，`!drvobj 7`同时列设备对象、dispatch和详细 device。
+
 ## Process、thread 和 context
 
 - `!process 0 0`列出系统进程；单进程使用 address/PID/image name 和 flags。
@@ -58,6 +69,10 @@
 
 官方入口：[!pool](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-pool)、[Pool and Memory](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/memory)
 
+- `!poolused 2/4`按 nonpaged/paged pool 使用排序；`!poolfind <tag> 0/1`搜索 nonpaged/paged pool。tag case-sensitive，搜索可能慢。
+- `!poolval`验证 pool corruption；`!vm 1`看系统虚拟内存，`!memusage 8`看 physical memory，`!pte`看 address mapping。
+- 在 kernel mode，即使切换 process，`!address`仍搜索 kernel memory；不要假定它枚举 arbitrary user address。
+
 ## WDF/Wdfkd
 
 - `!wdfkd.wdfdevice Handle [Flags]`查看 PnP/power/power policy/PnP callbacks and synchronization scope。Flags 1=verbose device，2=power，4=power policy，8=PnP，10=callbacks。
@@ -67,6 +82,20 @@
 - WDF object tree 和 request ownership 要结合 `!wdfkd.wdflogdump`、`wdfrequest`、`wdfqueue`和device PnP/power state，不能只看状态数字。
 
 官方入口：[WDF Debugging](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/kernel-mode-driver-framework-debugging)、[!wdfdevice](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-wdfkd-wdfdevice)、[!wdflogdump](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-wdfkd-wdflogdump)
+
+- `!wdfkd.help`列出命令；`wdfldr`显示 framework loader，`wdfdriverinfo`显示 handle hierarchy 和 callback/context。
+- 从 `!devstack`的 DevExt 转到 `!wdfkd.wdfdevext`可得到 WDFDEVICE handle；不要把 WDM DEVICE_OBJECT address 直接传成 WDF handle。
+- `!wdfkd.wdfdevicequeues`和`wdfqueue/wdfrequest`串起 queue/request 与 WDM IRP；`wdfpoolusage`用于对象/pool 漏漏审查。
+- small dump 只保留有限框架 error log，可用 `wdfcrashdump`；live/complete/kernel dump 可用 `wdflogdump`读取 IFR。
+
+## PnP、电源和常见 Bug Check
+
+- `!devnode 0 1`看 device tree；`!devnode 1/2`看 pending removal/eject；`!pnpevent`看 PnP event queue。
+- `!powertriage`汇总 power-related devices and links，适合现代 Windows。
+- 0x9F Arg1=3：Arg2 PDO、Arg3 `_TRIAGE_9F_POWER`、Arg4 blocked IRP；依次用 `!devstack`、`dt`和`!irp 1`检查。
+- 0x9F Arg1=4：Arg3 holding PnP lock 的 thread，Arg4 `_TRIAGE_9F_PNP`。
+- 0xD1：referenced address、IRQL、operation（read/write/execute）、referencing instruction。
+- 0x139：Arg2 trap frame、Arg3 exception record；参数1=3常表示 corrupted `LIST_ENTRY`。corruption may detected after actual cause，不能只看 faulting instruction。
 
 ## 分析顺序模板
 
