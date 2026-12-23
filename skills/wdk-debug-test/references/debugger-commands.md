@@ -94,8 +94,16 @@
 - `!powertriage`汇总 power-related devices and links，适合现代 Windows。
 - 0x9F Arg1=3：Arg2 PDO、Arg3 `_TRIAGE_9F_POWER`、Arg4 blocked IRP；依次用 `!devstack`、`dt`和`!irp 1`检查。
 - 0x9F Arg1=4：Arg3 holding PnP lock 的 thread，Arg4 `_TRIAGE_9F_PNP`。
+- 0x9F 的 Arg1=1表示 freed device object仍有未完成 power request；Arg1=2表示 system power IRP completion未调用 PoStartNextPowerIrp；Arg1=5/6表示 directed power callback未完成或失败；Arg1=500表示完成system power IRP后缺少PoStartNextPowerIrp。
+- 0x9F 限制可用`!poaction`检查 allocated power IRP/worker；KMDF用`!wdfkd.wdflogdump`确认 pending request ACK，`wdfdevicequeues`检查 outstanding request。
 - 0xD1：referenced address、IRQL、operation（read/write/execute）、referencing instruction。
 - 0x139：Arg2 trap frame、Arg3 exception record；参数1=3常表示 corrupted `LIST_ENTRY`。corruption may detected after actual cause，不能只看 faulting instruction。
+- 0xA 同样有 address/IRQL/operation/instruction 参数，但 operation encoding 与版本和 bugcheck-specific D1 页面要分别核对。
+- 0x7E：Arg1 exception code，Arg2 exception address，Arg3 exception record，Arg4 context record；先用 `.exr`/`.cxr`。
+- 0x50：Arg1 referenced address，Arg2 operation，Arg3 referencing address，Arg4 fault subtype；不要用 D1 的 operation assumptions 替代。
+- 0x10D (WDF violation)：P1 WDF subtype，P2/P3/P4随 subtype改变；查 WDF request、buffer reference或PnP IRP等具体 subtype。
+- 0x133：P1=0表示 DPC/ISR exceeded allotment；P1=1表示累计 elevated IRQL watchdog；P2/P3/P4分别指向 ticks、period或triage block。
+- 0xD1常见于 bad/freed/null pointer、paged data/code在 high IRQL、unloaded driver function pointer；用`ln`解析 Arg4，`!pool`检查 Arg1，`!address/!pte`检查 memory mapping，`lm t n`和`!memusage`补充 context。
 
 ## 分析顺序模板
 

@@ -22,6 +22,7 @@
 - 网络包传输、接收、RSS、power、WDF 退出、对象生命周期和 INF 安装属于高风险并发及资源边界；逐项核对 NDIS 与 WDF 等价接口。
 - Mobile Broadband 使用 MBBCx，Wi-Fi 使用 WiFiCx；只有在对应系统版本支持时选择特定类扩展。
 - NDIS 常见角色分为 miniport、protocol、filter 和 intermediate；NetAdapterCx 不替代对 NDIS 数据、绑定和 inbox NDIS 协议的理解。网络虚拟适配器等样本可能要求特定 UMDF/构建脚本，不能照搬普通 solution build。
+- NetAdapterCx client 创建项目需设置 Network Adapter class extension link，并选择 major/minor version；生产端应包含 `ntddk.h`、`wdf.h`、`netadaptercx.h`并核对当前版本。UMDF NetAdapterCx 不支持所有 KMDF DMA/client-buffer 功能，不能假定接口完全相同。
 
 官方入口：[NetAdapterCx](https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/)、[porting NDIS](https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/porting-ndis-miniport-drivers-to-netadaptercx)、[network data](https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/transferring-network-data)、[power](https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/configuring-power-management)、[network overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/network/)
 
@@ -33,6 +34,7 @@
 - 新文件系统几乎不需要自行开发；新 filter 一般使用 minifilter/Filter Manager 模型。充分理解重入、文件名、缓存、预写、取消、卸载、事务及卷装载/卸载。
 - minifilter 的 Pre/Post callback、instance、volume、context、FLT_FILTERUNLOAD_CALLBACK 和 stream/listener 生命周期必须明确；不要在系统线程里假定任意用户进程上下文。
 - 储存适配器通常写 StorPort miniport，不编写新的 storage class；过滤或 crash dump、Silo/DSM 和 storage virtual miniport 的资源和卸载规则独立核对。
+- StorPort miniport roadmap 包括 architecture、capabilities、StorPort-to-miniport interface、StorPort-to-class SRB、virtual miniport、SCSI port porting、build/test/debug、package 和 signing。开发前先核对目标层，不以普通 KMDF queue 替代 StorPort SRB。
 
 官方入口：[Storage overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/)、[StorPort](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/storport-driver-overview)、[Storage filter](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/storage-filter-drivers)、[File systems](https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/)、[Minifilter concepts](https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts)
 

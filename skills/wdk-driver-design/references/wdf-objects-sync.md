@@ -59,11 +59,23 @@
 - pooled UMDF host 是共享地址空间；driver host 的 PnP/power/cancel 等关键请求有默认约 60 秒超时，超时后 host 可终止并尝试重启设备。回调应报告进度并避免永久阻塞。
 - UMDF 的 buffer method 是 preference；effective method 可因 request 和缓冲区而变化。UMDF 不能直接使用 METHOD_NEITHER，只有在参数可安全转换时才启用转换，且仍需维护进程上下文和生命周期。
 
+## 电源策略所有权
+
+- 每个设备只允许一个 power policy owner；默认 function driver 是 owner，无 function/raw PDO 时通常 bus driver owner。
+- owner 决定 D1/D2/D3 等 device state，并由 framework 在 system sleep/wake 时向 bus 发出请求；设备驱动不直接绕过 framework 修改状态。
+- owner 同时管理 S0 idle、device wake 和 system wake；支持时注册 power policy callbacks。
+- 转移 ownership 时，默认 owner 调用 `WdfDeviceInitSetPowerPolicyOwnership(FALSE)`，新 owner 调用 TRUE；不是只切换回调或队列。
+- 位于 power policy owner 上方的队列通常不应使用 power-managed queue，否则请求无法到达 owner 唤醒设备。
+
 ## DMA、中断和 I/O target
 
 - DMA 支持只适用于 KMDF，不是所有框架都具有相同能力。为设备创建 DMA enabler，并按传输对齐、最大长度和分割限制初始化 transaction。
 - 一个 DMA transaction 可以包含多个硬件 transfer；每次 transfer 调用适当的 `WdfDmaTransactionDmaCompleted*`。`FALSE` 表示仍需继续 transfer，`TRUE` 表示最后 transfer 已完成；仍需检查完成状态再 complete transaction/request。
 - ISR 应捕获 volatile 状态并排队 DPC；PASSIVE_LEVEL work 使用 work item。设备中断共享状态时用 WdfInterruptSynchronize/interrupt lock，不只依赖自动 queue synchronization。
+- 中断对象为每个设备支持的 interrupt/vector/MSI message 创建一次；通常在 `EvtDriverDeviceAdd` 创建，也可在 `EvtDevicePrepareHardware` 创建。`WdfInterruptCreate` 配置 `EvtInterruptEnable/Disable/Isr/Dpc/WorkItem`。
+- 非 SoC 驱动通常使用 DIRQL interrupt；framework 1.11+在 Windows 8+可使用 passive-level interrupt，UMDF 中包括 level/edge/MSI 等受框架支持的类型。不要把旧 passive ISR/MSI 限制泛化到新 UMDF。
+- interrupt 由 framework 自动随 parent 删除，驱动不得提前调用 `WdfObjectDelete`。interrupt parent 可为 device/queue，启用 parent automatic serialization 时同步 DPC/work item 与父对象回调。
+- 资源重平衡可能改变 interrupt set；不能假定每次都获得全部请求的 MSI 数量，最坏情况下要能使用单个 line-based interrupt。
 - 被动级 interrupt 必须在完成请求前释放 interrupt lock；automatic serialization 下不要从 interrupt DPC/work item 发起同步 I/O。arbitrary thread 上可 TryToAcquireLock，失败时 defer。
 - I/O target 分为本地和远程；local target 用 `WdfDeviceGetIoTarget` 获取，remote target 需创建/打开并在 remove/close/reopen 时处理状态。
 - 异步 WdfRequestSend 时设置格式、completion routine、发送并检查失败状态；synchronous send 只能在适用 IRQL/超时环境使用。

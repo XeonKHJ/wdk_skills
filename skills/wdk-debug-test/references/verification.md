@@ -82,5 +82,7 @@
 - HLK 对提交结果、日志和证据有明确要求；每次提交前核对目标 OS、测试版本、WHCP policy 和已知 waiver。
 - TAEF 测试必须包含实际 Verify；没有任何 Verify 调用的测试默认可以被记为 passed。测试退出码低位统计未通过测试，高位可能表示 harness error。
 - WDTF 的 SDEL/device target 不要假定拼写和选择无歧义；先验证实际 target 数量和属性，确认 device 有 Simple I/O 或定制测试插件。
+- TAEF Exit Codes 中低位统计 non-passing tests，包括 skipped，high bits 可能表示 harness/no-tests；不把退出码只当作 binary pass/fail。
+- DevFund tests 只运行在已安装 TAEF/WDTF 的 target；SDEL omission may target every device；reboot test should use RebootStateFile and target OS supported.
 
 来源：[TAEF](https://learn.microsoft.com/en-us/windows-hardware/drivers/taef/)、[WDTF](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdtf/)、[Device Fundamentals](https://learn.microsoft.com/en-us/windows-hardware/drivers/develop/how-to-select-and-configure-the-device-fundamental-tests)、[HLK](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/)
