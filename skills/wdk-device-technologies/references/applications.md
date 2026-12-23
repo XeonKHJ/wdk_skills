@@ -11,6 +11,10 @@
 
 来源：[UWP Device Apps](https://learn.microsoft.com/en-us/windows-hardware/drivers/devapps/)、[HSA Driver Steps](https://learn.microsoft.com/en-us/windows-hardware/drivers/devapps/hardware-support-app--hsa--steps-for-driver-developers)、[HSA App Steps](https://learn.microsoft.com/en-us/windows-hardware/drivers/devapps/hardware-support-app--hsa--steps-for-app-developers)
 
+- legacy Store device app can consist of app、device、device metadata and driver；`StoreManifest.xml`/experience ID connects app to metadata, but ordinary peripheral protocol apps don't require this mechanism.
+- modern Store acquisition via `AddSoftware` Type 2 can use PFN directly; it queues installation and may not guarantee time or success. device uninstall does not automatically uninstall app.
+- since 1709, app can declare `uap5:DriverDependency`/`uap5:DriverConstraint`; Store can choose latest compatible app or older app version.
+
 ## Custom Capability 与 SCCD
 
 1. driver/RPC owner 向 Microsoft reserve unique custom capability，格式通常为 `Company.capabilityName_PublisherID`。
@@ -34,6 +38,9 @@
 
 来源：[PSA Design Guide](https://learn.microsoft.com/en-us/windows-hardware/drivers/devapps/print-support-app-design-guide)、[PSA v3](https://learn.microsoft.com/en-us/windows-hardware/drivers/devapps/print-support-app-v3-design-guide)、[Printer Driver End of Servicing](https://learn.microsoft.com/en-us/windows-hardware/drivers/print/end-of-servicing-plan-for-third-party-printer-drivers-on-windows)
 
+- PSA v3 adds IPP compression controls, job error handling, timeout and fax out; PSA v4 adds virtual printer support. These are app API versions and not legacy printer-driver v3/v4.
+- extension INF matches printer HWID/compatible ID and uses PFN/AUMID; enterprise registry can override association. Windows Server uses sideload/enterprise deployment, not automatic Store acquisition.
+
 ## Partner Settings App 与 Partner 访问
 
 - partner-specific settings app 可以受限/特殊 capability 访问系统 API，需要 controlled partner approval。
@@ -42,6 +49,9 @@
 - mobile broadband 和 Wi-Fi Direct 是 partner app 的专项场景，需按 [Mobile Broadband](https://learn.microsoft.com/en-us/windows-hardware/drivers/mobilebroadband/) 和 [Wi-Fi Direct](https://learn.microsoft.com/en-us/windows-hardware/drivers/partnerapps/wi-fi-direct) 的版本/权限。
 
 来源：[Partner Apps](https://learn.microsoft.com/en-us/windows-hardware/drivers/partnerapps/)、[Background Tasks/OEM Triggers](https://learn.microsoft.com/en-us/windows-hardware/drivers/partnerapps/background-tasks-and-oem-triggers)、[System Settings App](https://learn.microsoft.com/en-us/windows-hardware/drivers/partnerapps/create-a-system-settings-application)
+
+- custom system event and OEM background task can share a GUID to signal app; availability starts at Windows 10 1803 and still needs PnP/permission/lifetime design.
+- partner settings app is preinstalled/signed/hidden from Store search and updates via Store; app/driver/state linkage should use documented property/trigger not registry mailbox.
 
 ## 应用交付清单
 

@@ -66,6 +66,10 @@
 
 官方入口：[Print overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/print/)、[Print Support App](https://learn.microsoft.com/en-us/windows-hardware/drivers/devapps/print-support-app-design-guide)、[Imaging overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/image/)
 
+- v4 printer uses XPS filter pipeline, GPD/PPD/Bidi, manifest and PrintConfig; v3 XPSDrv separates conversion/render/configuration modules. Unidrv minidriver uses GPD feature/command constraints.
+- WIA uses modern item trees and stream transfer, backed by user-mode mini/USB/microdriver; STI is legacy foundation and not a replacement. Scan feeder and duplex settings need complete/partial/empty-paper and front/back child items.
+- WSD scanning may use inbox WIA WSD Scan; WSD Challenger is deprecated. Custom scanner INF should handle SOAP job ID/token, 60-second retrieval and WS-Scan/eSCL.
+
 ## 固件更新
 
 - CFU 是组件固件更新协议；实现包括 Host/Device 分工、HID 或其他传输、完整性和失败恢复。虚拟 HID 模拟可用于开发和验证，但不能替代真实断电和恢复测试。

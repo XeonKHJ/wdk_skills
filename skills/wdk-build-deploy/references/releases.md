@@ -8,6 +8,8 @@
 - WDK 可作为 VSIX/Visual Studio individual component；EWDK 提供 Build Tools、SDK 和 WDK 的完整构建环境。
 - VS/WDK 组合随 release 变化，不要把旧 2022 工具链对所有新版 DDI 和平台强制使用。
 - WDK 26H1 可针对特定 silicon/platform feature，只在确实需要时启用，不应把该功能当成通用最低要求。
+- 最新 download page may point to 26H2 WDK 28000.3231/Visual Studio 2026；release notes may lag and not list every 26H2 change，release target must be independently checked.
+- 24H2 dropped x86 kernel-driver development；25H2 removed KMDF 1.9/1.11/1.13 and UMDF 2.0 build support. Retain or upgrade framework target rather than assuming old WDK can build on every host.
 
 来源：[What's New](https://learn.microsoft.com/en-us/windows-hardware/drivers/what-s-new-in-driver-development)、[WDK Release Notes](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdk-release-notes)、[下载 WDK](https://learn.microsoft.com/en-us/windows-hardware/drivers/download-the-wdk)
 
@@ -44,6 +46,10 @@
 - UMDF WiFiCx 和 UMDF public header/library 增强；UMDF 不是所有 KMDF DDI 的替代品，需逐项比较。
 
 来源：[WDK Release Notes](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdk-release-notes)、[KASAN](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/kasan)、[CodeQL](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/codeql-overview)、[User-mode Accessors](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/user-mode-accessors)
+
+- 24H2 package changes include declarative COM registration using `DDInstall.COM`、`AddComServer` and `AddComClass` with `reg2inf.exe` conversion.
+- legacy Device Metadata is deprecated and replacement INF-based container metadata starts in 24H2 updated KB; older systems install package but ignore metadata. PSA/identity may need different mechanism.
+- 26H1 and later printer policy can require manual approval/justification for new third-party printer driver publishing.
 
 ## 使用新版本时的检查
 
