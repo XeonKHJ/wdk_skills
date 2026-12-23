@@ -21,7 +21,7 @@ description: 设计和实现 Windows 驱动；用于选择 WDF、WDM、用户模
 - **硬件访问**：验证分配的资源类型和范围；依总线/框架接口映射和释放资源，区分端口、内存、中断和 DMA。设计中断确认、DPC、DMA 缓冲区与停止路径，考虑设备移除时的并发访问。
 - **应用边界**：设备接口、句柄权限和 IOCTL 构成安全边界；结合 `wdk-driver-security` 验证输入、授权及内存访问。
 
-需要选型依据、设备树与请求路径、驱动对、版本兼容或示例转生产的逐页说明时，阅读 [驱动基础参考](references/getting-started.md)。涉及 WDF 设备创建、PnP/电源、队列及请求取消时，阅读 [WDF 生命周期与 I/O 参考](references/wdf-lifecycle-io.md)。
+需要选型依据、设备树与请求路径、驱动对、版本兼容或示例转生产的逐页说明时，阅读 [驱动基础参考](references/getting-started.md)。涉及 WDF 设备创建、PnP/电源、队列及请求取消时，阅读 [WDF 生命周期与 I/O 参考](references/wdf-lifecycle-io.md)。涉及 WDM、IRP、内核内存、I/O、中断/DPC、同步和可靠性时，阅读 [内核架构参考](references/kernel-architecture.md)。
 
 ## 实施与交付
 
