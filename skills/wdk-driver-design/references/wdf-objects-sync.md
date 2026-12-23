@@ -10,6 +10,7 @@
 - context cleanup 与 destroy 分工：cleanup 回调可 balance 之前由驱动增加的 WdfObjectReference；destroy 在引用计数降到零后调用；任一回调负责释放对象创建时取得的资源。
 - 多数对象不能由句柄简单 dereference 达到删除；deletion 仍需对象类型允许的 `WdfObjectDelete`。有些 framework-owned 对象禁止驱动删除，具体见对应 DDI。
 - framework 在传递对象前会增加引用，驱动使用结束时递减内部引用；只有需要延长对象生命周期时才手动 `WdfObjectReference`，并在 cleanup 中成对 dereference。
+- context space 默认零初始化；对象删除时清理单独分配的资源应放在 cleanup/destroy callback，而不是把 resource lifetime 放进任意 work item 或全局变量。
 
 来源：[Introduction to Framework Objects](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/introduction-to-framework-objects)、[Framework Object Life Cycle](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/framework-object-life-cycle)、[Summary of Framework Objects](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/summary-of-framework-objects)
 
@@ -21,6 +22,8 @@
 - wait lock 用于 PASSIVE_LEVEL 数据；spin lock 用于 <= DISPATCH_LEVEL 数据。持有 spin lock 时不可访问分页代码、等待、递归或调用可能 deadlock 的外部例程。
 - DIRQL interrupt 对应框架 interrupt lock 是 spin lock；passive-level interrupt 对应 wait lock。锁持有期间 IRQL 由 framework/lock API 管理，释放后恢复原 IRQL。
 - 不用交错或部分锁；持锁时调用 I/O target、完成、队列转发或可能触发 callback 的接口容易引发 recursion/deadlock。
+- 驱动默认 `WdfSynchronizationScopeNone`；不要假定 I/O callback 已自动串行。只有明确适合的对象/queue 才开启 automatic serialization。
+- `AutomaticSerialization` 可覆盖 timer/DPC/interrupt/work item callback，但不能等同于 ISR 或 completion routine 的同步；completion 的竞争仍需 unmark/mark 和正常取消所有权检查。
 
 来源：[Using Automatic Synchronization](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/using-automatic-synchronization)、[Using Framework Locks](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/using-framework-locks)、[Framework Locks DDI](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/_wdf/)
 
@@ -53,6 +56,23 @@
 - 小部分方法、callback 和结构成员只属于 KMDF 或 UMDF；必须逐项查阅 DDI。不要把“版本相同”视为所有 UMDF/KMDF API 都等价。
 - UMDF 2 运行于用户模式主机进程，隔离性和崩溃影响比 KMDF 更可控，但设备 I/O、共享内存、进程退出和 host 复活仍需生命周期处理。
 - 选择 UMDF 时核对设备技术支持、需要的内核接口、驱动主机、部署和认证要求；选择原因应在交付文档中说明。
+- pooled UMDF host 是共享地址空间；driver host 的 PnP/power/cancel 等关键请求有默认约 60 秒超时，超时后 host 可终止并尝试重启设备。回调应报告进度并避免永久阻塞。
+- UMDF 的 buffer method 是 preference；effective method 可因 request 和缓冲区而变化。UMDF 不能直接使用 METHOD_NEITHER，只有在参数可安全转换时才启用转换，且仍需维护进程上下文和生命周期。
+
+## DMA、中断和 I/O target
+
+- DMA 支持只适用于 KMDF，不是所有框架都具有相同能力。为设备创建 DMA enabler，并按传输对齐、最大长度和分割限制初始化 transaction。
+- 一个 DMA transaction 可以包含多个硬件 transfer；每次 transfer 调用适当的 `WdfDmaTransactionDmaCompleted*`。`FALSE` 表示仍需继续 transfer，`TRUE` 表示最后 transfer 已完成；仍需检查完成状态再 complete transaction/request。
+- ISR 应捕获 volatile 状态并排队 DPC；PASSIVE_LEVEL work 使用 work item。设备中断共享状态时用 WdfInterruptSynchronize/interrupt lock，不只依赖自动 queue synchronization。
+- 被动级 interrupt 必须在完成请求前释放 interrupt lock；automatic serialization 下不要从 interrupt DPC/work item 发起同步 I/O。arbitrary thread 上可 TryToAcquireLock，失败时 defer。
+- I/O target 分为本地和远程；local target 用 `WdfDeviceGetIoTarget` 获取，remote target 需创建/打开并在 remove/close/reopen 时处理状态。
+- 异步 WdfRequestSend 时设置格式、completion routine、发送并检查失败状态；synchronous send 只能在适用 IRQL/超时环境使用。
+
+## 多版本和可用性检查
+
+- 为旧 OS 运行的新版 WDF 驯动需要设置 Minimum Required 和 Target Version，并确保 `_NT_TARGET_VERSION` 和框架版本组合合理。
+- 调用新 DDI/结构前使用 `WDF_IS_FUNCTION_AVAILABLE`、`WDF_IS_STRUCTURE_AVAILABLE` 和 `WDF_IS_FIELD_AVAILABLE` 等检查；缺少检查可能导致宿主崩溃、bugcheck 或 memory corruption。
+- 只支持系统调用或结构存在不代表所有目标设备都支持；还要核对 OS/框架版本、头文件、IRQL、缓冲区和回调契约。
 
 来源：[Getting Started with UMDF 2](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/getting-started-with-umdf-version-2)、[UMDF Version History](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/umdf-version-history)、[Comparing UMDF 2 and KMDF](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/comparing-umdf-2-0-functionality-to-kmdf)
 
