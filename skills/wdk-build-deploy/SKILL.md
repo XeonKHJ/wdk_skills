@@ -37,6 +37,8 @@ Partner Center 提交、签名、shipping label、CHID、extension INF 和 gradu
 
 WDK 与 Windows 版本变化、NuGet、WiFiCx、SDUC、ICE、UMDF和KASAN 等新能力详见 [版本变化参考](references/releases.md)。
 
+DQI 的 Architecture/Trust/Lifecycle/Quality measures 四支柱详见 [Driver Quality Initiative 参考](references/quality-initiative.md)。
+
 ## 官方深入资料
 
 - [获取 WDK](https://learn.microsoft.com/en-us/windows-hardware/drivers/download-the-wdk)、[构建驱动](https://learn.microsoft.com/en-us/windows-hardware/drivers/develop/building-a-driver)

@@ -28,7 +28,7 @@ DDI（Device Driver Interface）文档是构建和运行期契约，不是普通
 | PCI | [PCI DDI](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/_pci) |
 | Sensors | [Sensors DDI](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/_sensors) |
 | SPB | [SPB DDI](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/_spb) |
-| GPIO | [GPIO/GpioClx DDI](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/_gpioclx) |
+| GPIO | [GPIO/GpioClx technology index](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/_gpio) |
 | ACPI/bringup | [ACPI DDI](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/_acpi) |
 | 完整 DDI 根目录 | [Windows Driver API Reference](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/) |
 
@@ -46,6 +46,9 @@ DDI（Device Driver Interface）文档是构建和运行期契约，不是普通
 - **PCI**：`_pci` 页面可能映射到 `wdm`/`ntddk` 而不是独立 PCI header；配置空间应查 Bus Interface/IRP_MN_QUERY_INTERFACE，而不是假定 PCI header 总有一一对应符号。
 - **Sensors**：`_sensors` 映射到 `sensorscx`、`sensorsclassextension`、`sensorsdriversutils` 等。
 - **SPB**：控制器使用 `spbcx`，外围设备和 ACPI resource 使用 `spb`/`reshub` 等；同一设备栈的不同层应查对应 namespace。
+- **GPIO 架构纠正**：DDI repository 的 pinned technology index 是 `_gpio`，下面再映射 `gpio.h`/`gpioclx.h` 等；仓库中没有直接证据证明 `_gpioclx` 是独立 technology index。
+- **Smartcard 双索引**：`_smartcard` 和 `_smartcrd` 是需要区分的目录；不要静默合并。前者有单独 config/index，后者可能来自另一套头或旧概念，不以相同命名假定完全相同。
+- **剩余 technology indexes**：`_gpio`、`_gpiobtn`、`_serports`、`_uart`、`_sd`、`_ieee`、`_parports`、`_pcmcia`、`_battery`、`_biometric`、`_bltooth`、`_gnss`、`_nfpdrivers`、`_pos`、`_powermeter`、`_smartcard`、`_smartcrd`、`_whea`、`_wpd_dk`、`_image`、`_print`、`_stream`、`_treedrv`、`_debugger`、`_devinst`、`_devtest`、`_dtf`、`_taef` 仍需逐页补充；每个都应建立 header 映射和 exact page 清单。
 
 ## 查找流程
 

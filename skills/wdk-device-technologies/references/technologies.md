@@ -19,6 +19,7 @@
 | HID | 报告描述符、输入输出报告 | [HID](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/) |
 | 硬件通知 | 平台按钮和通知 | [Hardware notifications](https://learn.microsoft.com/en-us/windows-hardware/drivers/gpiobtn/) |
 | 多功能设备 | 复合功能及子设备 | [Multifunction](https://learn.microsoft.com/en-us/windows-hardware/drivers/multifunction/) |
+| PWM/I3C/USB NCM | 平台接口或新类驱动方向；当前以官方目录与 DQI 为准 | [Driver Quality Initiative](https://learn.microsoft.com/en-us/windows-hardware/drivers/driver-quality-initiative) |
 
 ## 数据、媒体与网络
 
@@ -53,6 +54,7 @@
 | 组件固件更新 | 组件固件更新协议 | [CFU](https://learn.microsoft.com/en-us/windows-hardware/drivers/cfu/) |
 | 存储固件更新 | 存储设备固件更新 | [SFU](https://learn.microsoft.com/en-us/windows-hardware/drivers/sfu/) |
 | 硬件错误 | 硬件错误报告架构 | [WHEA](https://learn.microsoft.com/en-us/windows-hardware/drivers/whea/) |
+| Trusted Execution Environment | TEE/TrEE 平台与 DDI | [TrEE DDI index](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/_treedrv) |
 | 设备应用 | 与设备配套的应用 | [Device apps](https://learn.microsoft.com/en-us/windows-hardware/drivers/devapps/)、[Partner apps](https://learn.microsoft.com/en-us/windows-hardware/drivers/partnerapps/) |
 
 还应按需参考 [设备技术总览](https://learn.microsoft.com/en-us/windows-hardware/drivers/device-and-driver-technologies)、[设备启动指南](https://learn.microsoft.com/en-us/windows-hardware/drivers/bringup/) 和 [官方示例](https://learn.microsoft.com/en-us/windows-hardware/drivers/samples/)；该目录不是对各版本支持范围的保证。

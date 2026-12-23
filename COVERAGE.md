@@ -27,6 +27,7 @@
 | [Partner 应用与系统设置](https://learn.microsoft.com/en-us/windows-hardware/drivers/partnerapps/) | 已核实概念 | 已核对 partner setting app、restricted/special capabilities、background/OEM trigger 和 mobile broadband/Wi-Fi Direct入口。 |
 | [硬件合作伙伴中心](https://learn.microsoft.com/en-us/windows-hardware/drivers/dashboard/) | 已核实概念 | 已核对提交、签名、发布标签、CHID、extension INF、gradual rollout 和测试分发；API 逐端点仍待补充。 |
 | [设备和驱动技术](https://learn.microsoft.com/en-us/windows-hardware/drivers/device-and-driver-technologies) | 已核实概念 | 已核对顶层目录并蒸馏 USB、网络/NetAdapterCx、存储/IFS、音频、图形、HID、PCI、传感器、SPB、打印、成像和固件的入口与模型。 |
+| [Driver Quality Initiative](https://learn.microsoft.com/en-us/windows-hardware/drivers/driver-quality-initiative) | 已核实概念 | 已确认 Architecture、Trust、Lifecycle、Quality measures 四个支柱；具体技术和指标仍需逐页蒸馏。 |
 | [DDI/API 参考](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/) | 已核实概念 | 已建立命名空间入口、页面核查规则和证据模板；未穷举任何框架或内核 API 页面。 |
 | [Windows 驱动示例](https://learn.microsoft.com/en-us/windows-hardware/drivers/samples/) | 已核实概念 | 已建立通用、音频、存储、文件系统、HID、网络、USB、图形、传感器、GPIO 和工具样本索引；未逐个审查源代码。 |
 
@@ -38,6 +39,7 @@
 | 存储、文件系统、音频、图形/显示、流媒体、打印、成像、便携设备 | 已建立详细入口和模型选择，未逐页穷举专用回调与 DDI。 |
 | 3D 打印、ACPI、SD、串口、智能卡、蓝牙、NFC、GNSS、POS、生物识别、电池 | 已建立入口及主要模型，仍需逐页补强安全、版本和测试细节。 |
 | 固件更新、CFU、SFU、WHEA、TrEE、ACPI 平台固件、热管理 | 已建立安全和发布要求入口，仍需逐页补系统表、payload、状态和恢复细节。 |
+| 驱动质量、硬件通知、多功能设备、电源计量、PWM/I3C/USB NCM | DQI 与目录入口已登记，缺少逐页回调、接口、测试和 DDI证据。 |
 
 ## 下一批优先级
 
