@@ -30,6 +30,8 @@ description: 调试和测试 Windows 驱动；用于 WinDbg、符号、转储、
 
 建立 WinDbg/symbol/dump 环境、运行 Verifier/CodeQL、采集 WPP 和执行 TAEF/WDTF 时，参阅 [调试符号与验证参考](references/verification.md)。
 
+分析 stack、device stack、IRP、process/thread、pool、bugcheck 和 WDF IFR 时，参阅 [WinDbg 命令参考](references/debugger-commands.md)。
+
 ## 官方深入资料
 
 - [Windows 调试工具](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/)、[调试器命令](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/)

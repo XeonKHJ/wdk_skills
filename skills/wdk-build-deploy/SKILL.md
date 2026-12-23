@@ -33,6 +33,8 @@ description: 构建和交付 Windows 驱动；用于 WDK 环境、INF、驱动�
 
 UEFI、ESRT/CHID、固件包、Secure Boot、ACPI/D3cold 和 GPIO 平台要求详见 [Bringup 与固件参考](references/bringup-firmware.md)。
 
+Partner Center 提交、签名、shipping label、CHID、extension INF 和 gradual rollout 详见 [Hardware Dashboard 参考](references/dashboard.md)。
+
 ## 官方深入资料
 
 - [获取 WDK](https://learn.microsoft.com/en-us/windows-hardware/drivers/download-the-wdk)、[构建驱动](https://learn.microsoft.com/en-us/windows-hardware/drivers/develop/building-a-driver)
