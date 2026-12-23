@@ -24,3 +24,5 @@ description: 选择 Windows 设备、总线和驱动专项技术；用于 USB、
 ## 资料和交付
 
 按 [专项目录](references/technologies.md) 进入对应官方技术章节；查具体 DDI 时核对最低系统版本、IRQL、头文件和所有权。输出所选模型、设备栈、专项契约、未覆盖的设备/系统和实际验证结果。示例是起点，不应未经审查直接用于生产。
+
+USB、网络、存储、文件系统、音频、图形、HID、PCI、传感器和 SPB 的已核实概览见 [主要设备技术逐页参考](references/details.md)。

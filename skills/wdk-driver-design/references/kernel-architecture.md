@@ -97,6 +97,46 @@
 
 来源：[Interrupts](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/introduction-to-interrupt-service-routines)、[DPC](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/introduction-to-dpc-objects)、[DMA Library](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/windows-kernel-mode-dma-library)、[Interrupt/DPC Guide](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/handling-interrupts)
 
+## WDM 请求、完成和取消的精确约束
+
+- 转发原 IRP 时，未设置 completion routine 可用 `IoSkipCurrentIrpStackLocation`；需要 completion 或转发已标记 pending 的 IRP 时用 `IoCopyCurrentIrpStackLocationToNext`。不要先 skip 后再设置会覆盖上层栈位置的 completion。
+- 手动排队前先调用 `IoMarkIrpPending`，再暴露给其他线程；即使当前例程可以立即完成，也应返回 `STATUS_PENDING`。`IoCsqInsertIrp` 会自行标记 pending，并要求把队列上下文放在保留的 `DriverContext`。
+- completion routine 至多运行于 `DISPATCH_LEVEL`，上下文必须为非分页；普通转发应传播 lower completion 的 `PendingReturned`。不要为 driver-created IRP 在其 completion 中再次标记 pending。
+- 返回 `STATUS_MORE_PROCESSING_REQUIRED` 表示由该驱动保留或自行释放 IRP，并停止 completion unwind；保留后仍须按原所有权完成、取消或清理。
+- 手写 cancel routine 在 cancel spin lock 环境中调用；先 release spin lock，再设置状态并在锁外完成。无法控制异步竞态时优先使用 cancel-safe queue。
+- `IRP_MJ_CLEANUP` 在最后一个句柄关闭后到达，并可能早于 outstanding I/O 完成；应取消该 file object 的队列请求并释放进程映射。`IRP_MJ_CLOSE` 在 outstanding I/O 完成或取消后到达，并不保证在关闭进程上下文。
+
+来源：[I/O Stack Locations](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/i-o-stack-locations)、[IoSkip/Copy](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-ioskipcurrentirpstacklocation)、[IoMarkIrpPending](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iomarkirppending)、[Cancel-Safe Queues](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/cancel-safe-irp-queues)、[Cleanup](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/irp-mj-cleanup)、[Close](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/irp-mj-close)
+
+## PnP 和移除的精确约束
+
+- `AddDevice` 创建并附加 FDO/filter DO，初始化软件状态和 remove lock，注册接口并清除 `DO_DEVICE_INITIALIZING`；不要在 `START_DEVICE` 前访问硬件。无兴趣的过滤驱动可不附加设备对象并返回成功。
+- `START_DEVICE` 在 `PASSIVE_LEVEL` 从下到上启动。raw resource 描述器用于设备编程，translated resource 描述器用于中断连接和 I/O 显式映射；每条成功启动和失败路径都要清理映射。
+- 收到 `QUERY_STOP` 后不可重新开始依赖硬件的工作；拒绝时必须说明不能释放资源，接受后在后续 `STOP_DEVICE` 发生时停止 I/O。`CANCEL_STOP` 需恢复 started 状态并重新分发先前保留的请求。
+- surprise removal 随时可能发生于 AddDevice 之后；禁止新 I/O、失败 outstanding 请求、禁用接口并释放硬件资源，但设备对象需要保留到 final remove。
+- remove lock 要覆盖 I/O、timer、DPC 和回调引用。final remove 时先 forward IRP，再调用 `IoReleaseRemoveLockAndWait` 并等待；之后不得 reinit/remove lock 并获取新引用。
+
+来源：[AddDevice](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/adddevice-routines-in-function-or-filter-drivers)、[START_DEVICE](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/irp-mn-start-device)、[QUERY_STOP](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/irp-mn-query-stop-device)、[Surprise Removal](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/handling-an-irp-mn-surprise-removal-request)、[Remove Locks](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-remove-locks)
+
+## 电源和等待的精确约束
+
+- device `QUERY_POWER` 可能因唤醒能力或数据丢失等原因拒绝；成功后不要启动会阻止转换的工作。
+- system set-power IRP 是系统状态通知，不能直接代替向 device policy owner 发出的 device set-power IRP。
+- device power down 从上到下保存状态和停 I/O；device power up 从下到上 forward，再在 lower completion 后恢复上层状态。
+- 在 `DispatchPower` 中不要等待由同一 power IRP completion 发出的事件；Vista 及以后用 `IoCallDriver`，`PoStartNextPowerIrp` 已无额外需求。
+- `KeWaitForSingleObject` 的阻塞等待要求合适的线程上下文和 IRQL；不能依赖 `NT_SUCCESS` 来区分 timeout、alert 和 APC，需检查原始状态或零 timeout 特例。
+
+来源：[Query Power](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/handling-irp-mn-query-power-for-device-power-states)、[Set Power](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/irp-mn-set-power)、[Power Up/Down](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/handling-device-power-up-irps)、[PoCallDriver](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/calling-iocalldriver-versus-calling-pocalldriver)、[KeWaitForSingleObject](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-kewaitforsingleobject)
+
+## DMA、DPC 和对象生命周期补充
+
+- `IoGetDmaAdapter` 取得适配器后需适配可用 map registers；不足时拆分传输。scatter/gather 的 AdapterListControl 运行于 `DISPATCH_LEVEL`，无论成功或失败都调用 PutScatterGatherList，之后再回收或刷新。
+- 普通 DPC 最低约束是不分页、不等待、不长时间运行；用 worker thread 或 passive ISR 处理阻塞工作。典型 DPC 目标是 100 微秒级，超出时重新设计。
+- Windows 8 及以后可用 passive-level ISR；为它指定 spin lock 会失败。threaded DPC 可运行于 passive 但仍遵循无阻塞约束。
+- 对象生命周期要区分 handle 和 pointer reference；`ZwClose` 和 `ObDereferenceObject` 分别按 API 奏效时机 balance。临时对象可在 handle count 为零后无名，仍保留在已有 pointer reference 中。
+
+来源：[DMA Scatter/Gather](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-scatter-gather-dma)、[DPC Guide](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/guidelines-for-writing-dpc-routines)、[Passive ISR](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-passive-level-interrupt-handling-routines)、[Object Lifecycle](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/life-cycle-of-an-object)
+
 ## WMI、跟踪和卸载
 
 - 若需向用户模式提供测量或事件数据，可实现 WMI provider；KMDF 驱动和 WDM 驱动的接口及框架责任不同。处理 WMI IRP 时仍要遵循 PnP、I/O 状态、回调和卸载规则。
