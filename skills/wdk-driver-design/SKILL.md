@@ -23,6 +23,10 @@ description: 设计和实现 Windows 驱动；用于选择 WDF、WDM、用户模
 
 需要选型依据、设备树与请求路径、驱动对、版本兼容或示例转生产的逐页说明时，阅读 [驱动基础参考](references/getting-started.md)。涉及 WDF 设备创建、PnP/电源、队列及请求取消时，阅读 [WDF 生命周期与 I/O 参考](references/wdf-lifecycle-io.md)。涉及 WDM、IRP、内核内存、I/O、中断/DPC、同步和可靠性时，阅读 [内核架构参考](references/kernel-architecture.md)。
 
+涉及 WDF 对象生命周期、同步锁、定时器、work item 或 UMDF 2 选择时，阅读 [WDF 对象与同步参考](references/wdf-objects-sync.md)。
+
+涉及具体函数、结构、回调、IRQL、头文件、库和框架版本时，先用 [DDI/API 核查索引](references/ddi-index.md)定位并逐页核对官方参考。
+
 ## 实施与交付
 
 从最接近的官方示例出发，记录每个回调的触发条件和状态转换，再逐项实现与目标设备有关的部分。分别验证正常路径、资源获取失败、取消、并发打开、休眠/恢复、禁用/启用和拔插。交付时说明支持矩阵、设备栈、对象/请求所有权、已知限制与验证结果；构建和测试另用对应技能。

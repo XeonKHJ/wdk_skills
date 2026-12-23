@@ -15,16 +15,16 @@
 | [入门与驱动概念](https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/) | 已核实概念 | 已蒸馏选题、用户/内核模式、虚拟地址、设备树、栈、模型、版本和示例转生产页面。 |
 | [Windows Driver Frameworks](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/) | 已核实概念 | 已蒸馏设备创建、PnP/电源、资源准备、队列、请求所有权和取消等页面。 |
 | [内核模式驱动架构](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/) | 已核实概念 | 已蒸馏设计目标、内存、IRP、I/O、PnP/电源、中断/DPC、同步和可靠性页面的核心约束。 |
-| [构建、测试和部署](https://learn.microsoft.com/en-us/windows-hardware/drivers/develop/) | 已核实概念 | 已核对生命周期目录，并提供构建、包、签名、部署和测试工作流概览。 |
-| [设备与驱动安装](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/) | 已核实概念 | 已核对安装目录，并提供包、INF、匹配、部署和日志方面的概览。 |
-| [驱动安全](https://learn.microsoft.com/en-us/windows-hardware/drivers/driversecurity/) | 已核实概念 | 已核对安全目录，现有技能提供威胁模型、边界、IOCTL、HVCI 和审查清单。 |
-| [调试工具](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/) | 已核实概念 | 已核对目录并提供调试流程概览；大量命令与环境页面仍待逐页蒸馏。 |
+| [构建、测试和部署](https://learn.microsoft.com/en-us/windows-hardware/drivers/develop/) | 已核实概念 | 已核对生命周期目录并蒸馏工具链、DCH、包隔离、INF、签名、测试部署、发布和回滚。 |
+| [设备与驱动安装](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/) | 已核实概念 | 已核对安装目录并蒸馏设备识别、rank/DriverVer、Driver Store、Universal INF 和安全安装概览。 |
+| [驱动安全](https://learn.microsoft.com/en-us/windows-hardware/drivers/driversecurity/) | 已核实概念 | 已蒸馏威胁模型、设备 ACL/命名空间、IOCTL/缓冲区、特权接口和 HVCI/BinSkim。 |
+| [调试工具](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/) | 已核实概念 | 已蒸馏 host/target、符号、转储、Bug Check、Verifier、CodeQL、WPP、DVL、TAEF、WDTF 和 HLK 路径。 |
 | [调试器命令](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/) | 目录已核对 | 尚需逐页归纳命令语义、适用内核/用户模式和典型输出。 |
 | [开发和验证工具](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/) | 已核实概念 | 已核对目录并提供静态/动态验证、跟踪、TAEF 和 WDTF 流程概览。 |
 | [设备启动与固件](https://learn.microsoft.com/en-us/windows-hardware/drivers/bringup/) | 目录已核对 | 包括固件安全、UEFI、固件更新、ACPI、SMBIOS 和 SoC 平台指南，仍待逐页蒸馏。 |
 | [硬件合作伙伴中心](https://learn.microsoft.com/en-us/windows-hardware/drivers/dashboard/) | 目录已核对 | 包括提交、签名、发布标签、飞行、报告、驱动度量和仪表板 API，仍待逐页蒸馏。 |
-| [设备和驱动技术](https://learn.microsoft.com/en-us/windows-hardware/drivers/device-and-driver-technologies) | 已核实概念 | 已核对顶层目录并建立主要技术索引；专项模型仍需逐技术逐页补充。 |
-| [DDI/API 参考](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/) | 未开始 | 已使用少量具体 DDI 链接，但未穷举任何框架或内核 API 页面。 |
+| [设备和驱动技术](https://learn.microsoft.com/en-us/windows-hardware/drivers/device-and-driver-technologies) | 已核实概念 | 已核对顶层目录并蒸馏 USB、网络/NetAdapterCx、存储/IFS、音频、图形、HID、PCI、传感器、SPB、打印、成像和固件的入口与模型。 |
+| [DDI/API 参考](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/) | 已核实概念 | 已建立命名空间入口、页面核查规则和证据模板；未穷举任何框架或内核 API 页面。 |
 | [Windows 驱动示例](https://learn.microsoft.com/en-us/windows-hardware/drivers/samples/) | 目录已核对 | 已核对示例类别；未逐个审查示例及其源代码。 |
 
 ## 主要设备技术状态

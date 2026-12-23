@@ -29,6 +29,10 @@ description: 构建和交付 Windows 驱动；用于 WDK 环境、INF、驱动�
 
 工具链、Windows Driver/DCH、包隔离、INF、设备匹配、测试签名、发布签名、部署和发布流程详见 [构建生命周期与发布参考](references/lifecycle.md)。
 
+设备识别、INF/Catalog/Driver Store、rank、base/extension 和卸载详见 [INF 与安装参考](references/installation.md)。
+
+UEFI、ESRT/CHID、固件包、Secure Boot、ACPI/D3cold 和 GPIO 平台要求详见 [Bringup 与固件参考](references/bringup-firmware.md)。
+
 ## 官方深入资料
 
 - [获取 WDK](https://learn.microsoft.com/en-us/windows-hardware/drivers/download-the-wdk)、[构建驱动](https://learn.microsoft.com/en-us/windows-hardware/drivers/develop/building-a-driver)

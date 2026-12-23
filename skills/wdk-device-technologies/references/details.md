@@ -10,6 +10,7 @@
 - 函数控制器和设备端实现使用 UFX；Type-C 使用 UcmCx；双角色使用 UrsCx；虚拟/仿真设备使用 UdeCx。
 - WinUSB 适合符合 Windows desktop/自定义应用通信需求的设备；真正的通用客户端需核对配置、接口、端点、传输、取消、序列化及复合设备规则。
 - 测试时使用 MUTT/SuperMUTT、USB 设备栈跟踪和 USB 专项 HLK；覆盖枚举、配置选择、端点暂停、重置、意外移除、节能和合格的 Type-C/USB4 场景。
+- 模型选择按 inbox class → WinUSB → UMDF → KMDF 的方向评估。单个应用且不使用 isochronous endpoints 时 WinUSB 常可避免自定义客户端；多应用或端点需求时核对 UMDF/客户端能力。使用官方 FX2 等样本时只作为架构起点，替换所有设备、GUID、IOCTL 和名称。
 
 官方入口：[USB 总览](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/)、[USB client development](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/getting-started-with-usb-client-driver-development)、[USB host](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/developing-windows-drivers-for-usb-host-controllers)、[USB function](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/developing-windows-drivers-for-usb-function-controllers)、[USB Type-C](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/developing-windows-drivers-for-usb-type-c-connectors)、[supported classes](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/supported-usb-classes)
 
@@ -20,8 +21,9 @@
 - 迁移旧 NDIS 6.x miniport 时逐项映射对象生命周期、配置、send/receive、RSS、power、INF 和调试，不直接照搬原始 NDIS callback。
 - 网络包传输、接收、RSS、power、WDF 退出、对象生命周期和 INF 安装属于高风险并发及资源边界；逐项核对 NDIS 与 WDF 等价接口。
 - Mobile Broadband 使用 MBBCx，Wi-Fi 使用 WiFiCx；只有在对应系统版本支持时选择特定类扩展。
+- NDIS 常见角色分为 miniport、protocol、filter 和 intermediate；NetAdapterCx 不替代对 NDIS 数据、绑定和 inbox NDIS 协议的理解。网络虚拟适配器等样本可能要求特定 UMDF/构建脚本，不能照搬普通 solution build。
 
-官方入口：[NetAdapterCx](https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/)、[porting NDIS](https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/porting-ndis-miniport-drivers-to-netadaptercx)、[network data](https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/transferring-network-data)、[power](https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/configuring-power-management)、[network overview](/windows-hardware/drivers/network)
+官方入口：[NetAdapterCx](https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/)、[porting NDIS](https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/porting-ndis-miniport-drivers-to-netadaptercx)、[network data](https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/transferring-network-data)、[power](https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/configuring-power-management)、[network overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/network/)
 
 ## 存储和文件系统
 
@@ -30,6 +32,7 @@
 - 存储过滤、crash dump、silo、虚拟 miniport、CD-ROM、tape、changer 和 offloaded data transfer 有各自独立约束。
 - 新文件系统几乎不需要自行开发；新 filter 一般使用 minifilter/Filter Manager 模型。充分理解重入、文件名、缓存、预写、取消、卸载、事务及卷装载/卸载。
 - minifilter 的 Pre/Post callback、instance、volume、context、FLT_FILTERUNLOAD_CALLBACK 和 stream/listener 生命周期必须明确；不要在系统线程里假定任意用户进程上下文。
+- 储存适配器通常写 StorPort miniport，不编写新的 storage class；过滤或 crash dump、Silo/DSM 和 storage virtual miniport 的资源和卸载规则独立核对。
 
 官方入口：[Storage overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/)、[StorPort](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/storport-driver-overview)、[Storage filter](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/storage-filter-drivers)、[File systems](https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/)、[Minifilter concepts](https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/filter-manager-concepts)
 
@@ -40,6 +43,7 @@
 - Windows audio architecture、APO、audio miniport、audio processing 和版本差异分别属于不同边界；软件效果和驱动必须按所在位置选择 SDK/DDI。
 - Display/graphics 使用 WDDM；compute accelerator 使用 MCDM，后者是 WDDM 2.0+ 的子集。XDDM 仅为旧 Windows 2000 到 Vista/7 兼容，不作为新驱动目标。
 - 图形问题常涉及设备虚拟化、DMA、地址映射、TDR、present、显示模式、节能和进程上下文；测试真正的 GPU 状态与时序，不只测试用户态 API。
+- ACX 是基于 KMDF 的新音频类扩展，支持适合的现代音频和流模型；Legacy PortCls 仍是 WDM 路径。ACX 与 PortCls 的回调、stream format、clock、pin 和卸载路径不能混用。
 
 官方入口：[Audio overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/)、[WDM audio basics](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/wdm-audio-architecture--basic-concepts)、[Audio miniport](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/audio-miniport-drivers)、[Display and graphics](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/)、[WDDM](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/windows-vista-display-driver-model-design-guide)、[MCDM](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/mcdm)
 
@@ -50,8 +54,26 @@
 - HID 客户端不能假定所有设备都由通用驱动直接管理；先检查系统 HID class、HID over I²C/USB/SPI 等传输及 vendor transport。
 - 自定义 HID minidriver 或传输只处理描述符和传输；不要绕过报告长度、usage 和设备接口验证自行解释任意字节流。
 - 测试报告长度、descriptor 变化、热插拔、电源、重复 usage、arrays/变量字段和低延迟数据丢失；HID sensor 和位置对敏感数据应核对用户隐私设置。
+- HID over I²C/SPI/USB 等传输应尽量复用 inbox transport；只有供应商或虚拟设备需要自定义 transport 时再实现 transport minidriver。
 
 官方入口：[HID overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/)、[HID Architecture](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/hid-architecture)、[HID API](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/hid-api)、[HID clients](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/hid-clients)、[HID usages](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/hid-usages)
+
+## 打印和成像
+
+- 新打印方案优先评估 Microsoft inbox IPP 类驱动和 Print Support App；不应假定第三方 GDI/v3/v4 驱动在后续 Windows 版本仍可长期更新。Print Support App 处理现代设备 UX 和部分 vendor capability，但不能替代设备协议和打印 spooler 的安全边界。
+- print ticket、bidi、autoconfiguration、printer extension、rendering、isolation 和 spooler 组件各有独立职责；按照打印方案的兼容性、队列、部署和认证路径细分。
+- 现代仍图像扫描使用 WIA/minidriver 模型；流式 camera 或 webcam 应同时核对 stream/AVStream 和设备媒体栈。`IWiaMiniDrv`、device item tree、properties、events 和 filter 都需要按实际设备实现。
+
+官方入口：[Print overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/print/)、[Print Support App](https://learn.microsoft.com/en-us/windows-hardware/drivers/devapps/print-support-app-design-guide)、[Imaging overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/image/)
+
+## 固件更新
+
+- CFU 是组件固件更新协议；实现包括 Host/Device 分工、HID 或其他传输、完整性和失败恢复。虚拟 HID 模拟可用于开发和验证，但不能替代真实断电和恢复测试。
+- SFU 用于特定存储固件更新场景；更新包和驱动必须遵循设备兼容性和安全要求。Microsoft StorFwUpdate 不替代固件镜像签名、解密或厂商验证；payload 的认证由相应链路负责。
+- 通用设备固件可通过 Windows UEFI/firmware update package 流程发布；system firmware 使用平台 ESRT/UpdateCapsule 或受系统固件约束的路径，不与普通设备二进制包混为一个模型。
+- 固件更新必须验证版本、区域、兼容性、签名、回滚、重试上限、断电恢复和 WHEA/heartbeat；部分场景会触发 BitLocker/secure boot 或用户体验限制。
+
+官方入口：[CFU](https://learn.microsoft.com/en-us/windows-hardware/drivers/cfu/)、[SFU](https://learn.microsoft.com/en-us/windows-hardware/drivers/sfu/)、[Firmware updates](https://learn.microsoft.com/en-us/windows-hardware/drivers/bringup/firmware-update)、[Windows UEFI firmware update platform](https://learn.microsoft.com/en-us/windows-hardware/drivers/bringup/windows-uefi-firmware-update-platform)
 
 ## PCI、传感器和 SPB
 
@@ -69,7 +91,7 @@
 - 传感器通常以 UMDF/WPD 模型实现，并使用类扩展减少 boilerplate。Sensor API 和 Location API 是不同的应用接口层，位置需遵循用户隐私和控制面设置。
 - 流数据、权限、缓存、报告频率、状态变化和用户位置共享是安全及可靠性边界；不要把传感器 raw data 没验证就暴露给任意应用。
 
-来源：[Sensor overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/sensors/)、[Sensor DDI](/windows-hardware/drivers/ddi/_sensors/)
+来源：[Sensor overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/sensors/)、[Sensor DDI](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/_sensors/)
 
 ### SPB 与平台固件
 
