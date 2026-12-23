@@ -28,6 +28,8 @@ description: 调试和测试 Windows 驱动；用于 WinDbg、符号、转储、
 
 跟踪工具、测试框架和静态验证器随 WDK 版本改变；先检查工具的支持状态，不要假定历史工具在当前工具链可用。测试前后记录目标机配置及任何验证器设置，按测试环境恢复这些设置。
 
+建立 WinDbg/symbol/dump 环境、运行 Verifier/CodeQL、采集 WPP 和执行 TAEF/WDTF 时，参阅 [调试符号与验证参考](references/verification.md)。
+
 ## 官方深入资料
 
 - [Windows 调试工具](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/)、[调试器命令](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/)

@@ -22,6 +22,8 @@ description: 安全设计和审查 Windows 驱动；用于设备访问控制、I
 
 在隔离测试机上对允许及拒绝的访问、畸形和边界输入、并发、取消与设备移除建立测试；结合驱动验证、静态分析及代码审查。报告威胁模型、实际验证环境、权限边界和剩余风险；不在日志中记录敏感数据。关于工具与调试流程参见 `wdk-debug-test`。
 
+设备访问、命名空间、用户缓冲区、特权接口和 HVCI 的逐页检查详见 [驱动安全参考](references/security.md)。
+
 ## 官方深入资料
 
 - [驱动安全指南](https://learn.microsoft.com/en-us/windows-hardware/drivers/driversecurity/)、[安全检查清单](https://learn.microsoft.com/en-us/windows-hardware/drivers/driversecurity/driver-security-checklist)

@@ -25,6 +25,10 @@ description: 构建和交付 Windows 驱动；用于 WDK 环境、INF、驱动�
 
 发布前检查包的签名和完整性、目标机设备匹配、安装/卸载日志、设备功能、PnP/电源循环及必要的 HLK 测试。采用分阶段部署与监控，保留回滚方案，并记录已知限制；涉及调试或验证时同时使用 `wdk-debug-test`。
 
+## 逐页参考
+
+工具链、Windows Driver/DCH、包隔离、INF、设备匹配、测试签名、发布签名、部署和发布流程详见 [构建生命周期与发布参考](references/lifecycle.md)。
+
 ## 官方深入资料
 
 - [获取 WDK](https://learn.microsoft.com/en-us/windows-hardware/drivers/download-the-wdk)、[构建驱动](https://learn.microsoft.com/en-us/windows-hardware/drivers/develop/building-a-driver)
