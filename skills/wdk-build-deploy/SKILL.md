@@ -35,6 +35,8 @@ UEFI、ESRT/CHID、固件包、Secure Boot、ACPI/D3cold 和 GPIO 平台要求�
 
 Partner Center 提交、签名、shipping label、CHID、extension INF 和 gradual rollout 详见 [Hardware Dashboard 参考](references/dashboard.md)。
 
+WDK 与 Windows 版本变化、NuGet、WiFiCx、SDUC、ICE、UMDF和KASAN 等新能力详见 [版本变化参考](references/releases.md)。
+
 ## 官方深入资料
 
 - [获取 WDK](https://learn.microsoft.com/en-us/windows-hardware/drivers/download-the-wdk)、[构建驱动](https://learn.microsoft.com/en-us/windows-hardware/drivers/develop/building-a-driver)

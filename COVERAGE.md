@@ -22,6 +22,9 @@
 | [调试器命令](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/) | 已核实概念 | 已蒸馏 stack/context、!process/!thread、!drvobj/!devstack/!irp、WDFKD、pool、PnP/power 和常见 bugcheck 参数。 |
 | [开发和验证工具](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/) | 已核实概念 | 已核对目录并提供静态/动态验证、跟踪、TAEF 和 WDTF 流程概览。 |
 | [设备启动与固件](https://learn.microsoft.com/en-us/windows-hardware/drivers/bringup/) | 已核实概念 | 已蒸馏 UEFI Secure Boot、ESRT/CHID、UpdateCapsule、ACPI表、D3cold、GPIO/SPB 和固件恢复要求。 |
+| [WDK 版本变化与 Release Notes](https://learn.microsoft.com/en-us/windows-hardware/drivers/what-s-new-in-driver-development) | 已核实概念 | 已核对最新工具链、WiFiCx、SDUC、StorPort/NVMe ICE、UMDF、KASAN、CodeQL 和内核接口变化。 |
+| [UWP/设备配套应用与 HSA](https://learn.microsoft.com/en-us/windows-hardware/drivers/devapps/) | 已核实概念 | 已蒸馏 device app、HSA custom capability/SCCD、Print Support App 和自动安装入口。 |
+| [Partner 应用与系统设置](https://learn.microsoft.com/en-us/windows-hardware/drivers/partnerapps/) | 已核实概念 | 已核对 partner setting app、restricted/special capabilities、background/OEM trigger 和 mobile broadband/Wi-Fi Direct入口。 |
 | [硬件合作伙伴中心](https://learn.microsoft.com/en-us/windows-hardware/drivers/dashboard/) | 已核实概念 | 已核对提交、签名、发布标签、CHID、extension INF、gradual rollout 和测试分发；API 逐端点仍待补充。 |
 | [设备和驱动技术](https://learn.microsoft.com/en-us/windows-hardware/drivers/device-and-driver-technologies) | 已核实概念 | 已核对顶层目录并蒸馏 USB、网络/NetAdapterCx、存储/IFS、音频、图形、HID、PCI、传感器、SPB、打印、成像和固件的入口与模型。 |
 | [DDI/API 参考](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/) | 已核实概念 | 已建立命名空间入口、页面核查规则和证据模板；未穷举任何框架或内核 API 页面。 |
@@ -44,5 +47,6 @@
 4. 补足调试器命令、Bug Check、转储、符号、跟踪和验证工具。
 5. 按技术逐页补足 USB、网络、存储、文件系统、音频、图形、HID、传感器和平台固件。
 6. 建立 WDK API/DDI 的可检索索引，但不把 API 列表本身当成逐页验证。
+7. 补足打印、成像、设备配套应用、partner app 和每个新 WDK/Windows release 的变化清单。
 
 参考文件会标注已读源页、Git blob 或提交 SHA（若可核实）以及已知遗漏；带版本约束的内容在最新官方页面变化时应重新核对。

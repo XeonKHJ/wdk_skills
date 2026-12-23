@@ -28,3 +28,5 @@ description: 选择 Windows 设备、总线和驱动专项技术；用于 USB、
 USB、网络、存储、文件系统、音频、图形、HID、PCI、传感器和 SPB 的已核实概览见 [主要设备技术逐页参考](references/details.md)。
 
 官方样本的分类、用途和转生产清单见 [Windows 驱动官方样本目录](references/samples.md)。
+
+HSA/UWP 设备配套应用、custom capability、Print Support App 和 partner app 详见 [设备配套应用参考](references/applications.md)。
