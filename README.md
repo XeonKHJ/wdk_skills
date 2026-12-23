@@ -12,4 +12,8 @@
 
 将需要的 `skills/<技能名>` 目录复制到支持 `SKILL.md` 的工具所使用的技能目录，或按工具的说明添加本仓库；不同工具的发现和安装方式可能不同。跨领域任务应同时使用相关技能。
 
+## 逐页蒸馏进度
+
+已开始逐页阅读并归纳[驱动基础](skills/wdk-driver-design/references/getting-started.md)和 [WDF 生命周期与 I/O](skills/wdk-driver-design/references/wdf-lifecycle-io.md)中的部分页面；参考文档记录了具体来源和未覆盖范围。其他技能目前主要是概览，**尚未完成全部 WDK 文档或 DDI 的逐页蒸馏**。后续应以官方目录为清单继续补充，不将仅链接到的页面算作已阅读。
+
 这些内容是工作流程和检查点，不是 WDK 文档或 API 参考的替代品，也不保证穷尽全部版本和设备类别。WDK、Windows 版本、认证和签名要求会变化；实施前以链接的官方文档为准，特别要核对目标系统、架构、IRQL 和支持矩阵。官方入口：[文档目录](https://learn.microsoft.com/en-us/windows-hardware/drivers/)、[DDI 参考](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/)、[驱动示例](https://learn.microsoft.com/en-us/windows-hardware/drivers/samples/)。
